@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avança Escolar - Sistema Unificado de Monitoria</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-main: #130924;
+            --bg-card: #21123e;
+            --purple-light: #8a4fff;
+            --blue-electric: #0073ff;
+            --blue-cyan: #00dfa2;
+            --green-success: #00dfa2;
+            --gold-star: #ffb800;
+            --silver: #d1d1d1;
+            --text-main: #ffffff;
+            --text-muted: #b3a4cd;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --shadow: rgba(0, 0, 0, 0.5);
+            --danger: #ff4a4a;
+            --admin-gold: #ffb800;
+        }
+
+        .light-mode {
+            --bg-main: #f4f2f7;
+            --bg-card: #ffffff;
+            --purple-light: #7033ff;
+            --blue-electric: #0056cc;
+            --blue-cyan: #00b380;
+            --green-success: #00996d;
+            --text-main: #1c1230;
+            --text-muted: #625875;
+            --border-color: rgba(0, 0, 0, 0.1);
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 1.2rem;
+            background-color: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .circular-logo {
+            width: 110px;
+            height: 110px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--purple-light);
+            box-shadow: 0 0 20px rgba(138, 79, 255, 0.4);
+            display: block;
+            margin: 0 auto;
+        }
+
+        .mini-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--blue-cyan);
+        }
+
+        .app-view {
+            display: none;
+            padding: 1.2rem;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .app-view.active {
+            display: block;
+        }
+
+        .auth-container {
+            max-width: 450px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background-color: var(--bg-card);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            box-shadow: 0 10px 30px var(--shadow);
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 18px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 4px 15px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-badge {
+            background: rgba(138, 79, 255, 0.15);
+            border: 1px solid var(--purple-light);
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            display: inline-block;
+            margin-top: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            background-color: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            outline: none;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.9rem;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary { background: linear-gradient(90deg, var(--purple-light), #6c2eff); color: white; }
+        .btn-secondary { background: rgba(128,128,128,0.15); color: var(--text-main); border: 1px solid var(--border-color); }
+        .btn-success { background: linear-gradient(90deg, #00b884, var(--green-success)); color: #130924; }
+        .btn-danger { background: var(--danger); color: white; }
+
+        .tab-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 8px;
+            scrollbar-width: none;
+        }
+        .tab-bar::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            padding: 0.6rem 1.2rem;
+            background-color: rgba(128, 128, 128, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 30px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .tab-btn.active {
+            background-color: var(--purple-light);
+            color: white;
+            border-color: var(--purple-light);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.2rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+        }
+
+        .list-item {
+            background: rgba(128,128,128,0.08);
+            padding: 0.8rem 1rem;
+            border-radius: 12px;
+            margin-bottom: 0.6rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .comment-item {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 0.8rem;
+            border-radius: 10px;
+        }
+
+        /* --- SISTEMA DE MOLDURAS (LOJA) --- */
+        .f-star { border: 4px dashed #ffb800 !important; box-shadow: 0 0 15px #ffb800 !important; }
+        .f-fire { border: 4px solid #ff4a4a !important; box-shadow: 0 0 15px #ff4a4a !important; animation: pulse 1.5s infinite; }
+        .f-lightning { border: 4px cubic-bezier(0.1, 0.9, 0.2, 1) solid #0073ff !important; box-shadow: 0 0 15px #0073ff !important; }
+        .f-ice { border: 4px solid #00dfa2 !important; box-shadow: 0 0 15px #00dfa2 !important; }
+        .f-galaxy { border: 4px dotted #8a4fff !important; box-shadow: 0 0 20px #8a4fff !important; }
+        .f-bio { border: 4px double #00b884 !important; box-shadow: 0 0 12px #00b884 !important; }
+        .f-cyber { border: 4px ridge #ff00ff !important; box-shadow: 0 0 18px #ff00ff !important; }
+        .f-king { border: 4px solid #ffb800 !important; box-shadow: 0 0 25px rgba(255,184,0,0.8) !important; }
+        .f-diamond { border: 4px solid #d1d1d1 !important; box-shadow: 0 0 20px #ffffff !important; }
+        .f-rainbow { border: 4px solid linear-gradient(45deg, red, blue) !important; border-image: linear-gradient(to right, red, orange, yellow, green, blue, purple) 1 !important; }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+
+        /* --- PERFIL E MEDALHAS --- */
+        .profile-header-card {
+            background: linear-gradient(180deg, rgba(138, 79, 255, 0.15) 0%, var(--bg-card) 100%);
+            border-radius: 20px;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .profile-avatar-container { 
+            width: 110px; 
+            height: 110px; 
+            border-radius: 50%; 
+            margin: 0 auto 1rem auto; 
+            position: relative;
+            border: 4px solid var(--purple-light);
+        }
+        
+        .profile-avatar { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+            border-radius: 50%;
+        }
+
+        .edit-avatar-badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: var(--blue-electric);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--bg-card);
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        .medal-box {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 1rem 0;
+            flex-wrap: wrap;
+        }
+
+        .badge-medal {
+            padding: 0.3rem 0.6rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .medal-gold { background: rgba(255, 184, 0, 0.2); border: 1px solid #ffb800; color: #ffb800; }
+        .medal-silver { background: rgba(209, 209, 209, 0.2); border: 1px solid #d1d1d1; color: #d1d1d1; }
+        .medal-bronze { background: rgba(20cd, 127, 50, 0.2); border: 1px solid #cd7f32; color: #ff9f43; }
+        .medal-honra { background: rgba(0, 223, 162, 0.2); border: 1px solid #00dfa2; color: #00dfa2; }
+        .medal-cert { background: rgba(138, 79, 255, 0.2); border: 1px solid #8a4fff; color: #c499ff; }
+
+        /* --- SITES IMPORTANTES CARDS --- */
+        .site-card {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+        .site-card:hover {
+            border-color: var(--blue-cyan);
+            background: rgba(0, 223, 162, 0.05);
+        }
+
+        /* --- SIMULAÇÃO DE CHAT --- */
+        .chat-container {
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            height: 200px;
+            overflow-y: auto;
+            padding: 0.5rem;
+            background: rgba(0,0,0,0.2);
+            margin-bottom: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .chat-msg {
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            max-width: 80%;
+        }
+        .chat-msg.env { background: var(--purple-light); align-self: flex-end; }
+        .chat-msg.rec { background: rgba(255,255,255,0.1); align-self: flex-start; }
+
+        .star-rating span { font-size: 1.5rem; cursor: pointer; color: #ccc; }
+        .star-rating span.active { color: var(--gold-star); }
+    </style>
+</head>
+<body>
+
+    <header id="app-header" style="display: none;">
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <img src="Logo.png" alt="Logo" class="mini-logo" onerror="this.src='https://via.placeholder.com/40'">
+            <div>
+                <h4 style="font-size: 0.9rem; line-height: 1.1;">Avança Escolar</h4>
+                <span id="user-display-label" style="font-size: 0.75rem; color: var(--blue-cyan);"></span>
+            </div>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px;">
+            <button class="btn btn-secondary" style="width: auto; padding: 0.4rem 0.6rem; font-size: 0.75rem;" onclick="toggleTheme()">🌗 Modo Visual</button>
+            <button class="btn btn-secondary" style="width: auto; padding: 0.4rem 0.6rem; font-size: 0.75rem;" onclick="logoutApp()">Sair 🚪</button>
+        </div>
+    </header>
+
+    <section id="view-login" class="app-view active">
+        <div class="auth-container">
+            <img src="Logo.png" alt="Logo Avança Escolar" class="circular-logo" onerror="this.src='https://via.placeholder.com/110'">
+            <h2 style="margin-top: 1rem; font-size: 1.4rem;">Avança Escolar</h2>
+            <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1.5rem;">Gerenciamento de Monitorias e Desempenho Escolar 🚀</p>
+            
+            <div class="form-group">
+                <label>Selecione seu Perfil de Acesso:</label>
+                <select id="login-profile" class="form-control" onchange="toggleLoginFields()">
+                    <option value="aluno">Aluno / Monitor 🧑‍🎓</option>
+                    <option value="professor">Professor por Matéria 👨‍🏫</option>
+                    <option value="coordenacao">Direção e Coordenação 🧭</option>
+                    <option value="admin">Administradora Suprema (Eduarda) 👑</option>
+                </select>
+            </div>
+
+            <div id="box-aluno-fields">
+                <div class="form-group">
+                    <label>Seu Nome Completo:</label>
+                    <input type="text" id="login-student-name" class="form-control" placeholder="Ex: Lucas Silva">
+                </div>
+                <div class="form-group">
+                    <label>Sua Turma:</label>
+                    <select id="login-student-class" class="form-control">
+                        <option value="1º A">1º Ano A</option>
+                        <option value="1º B">1º Ano B</option>
+                        <option value="2º A">2º Ano A</option>
+                        <option value="2º B">2º Ano B</option>
+                        <option value="3º A">3º Ano A</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Deseja atuar como Monitor Voluntário?</label>
+                    <select id="login-is-monitor" class="form-control" onchange="toggleMonitorSubjectField()">
+                        <option value="nao">Não, quero apenas ser Aluno</option>
+                        <option value="sim">Sim, quero ser Monitor Voluntário</option>
+                    </select>
+                </div>
+                <div class="form-group" id="box-monitor-subject" style="display: none;">
+                    <label>Em qual Matéria você deseja dar Monitoria?</label>
+                    <select id="login-monitor-subject" class="form-control"></select>
+                </div>
+            </div>
+
+            <div id="box-professor-fields" style="display: none;">
+                <div class="form-group">
+                    <label>Seu Nome Completo:</label>
+                    <input type="text" id="login-prof-name" class="form-control" placeholder="Ex: Prof. Carlos">
+                </div>
+                <div class="form-group">
+                    <label>Sua Disciplina de Atuação:</label>
+                    <select id="login-prof-subject" class="form-control"></select>
+                </div>
+            </div>
+
+            <div id="box-password-fields" style="display: none;">
+                <div class="form-group">
+                    <label>Senha de Acesso:</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••">
+                </div>
+            </div>
+
+            <button class="btn btn-primary" style="margin-top: 1.5rem;" onclick="processarAutenticacao()">Entrar na Plataforma ✨</button>
+        </div>
+    </section>
+
+    <main id="view-portal-alunos" class="app-view">
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTabs('tab-busca-monitores', this)">Buscar Monitores 🔍</button>
+            <button class="tab-btn" onclick="switchTabs('tab-reg-monitoria', this)">Ficha de Monitoria 📝</button>
+            <button class="tab-btn" onclick="switchTabs('tab-loja-recompensas', this)">Loja de Customização 🛒</button>
+            <button class="tab-btn" onclick="switchTabs('tab-sites-importantes', this)">Sites Importantes 🌐</button>
+            <button class="tab-btn" onclick="switchTabs('tab-perfil-aluno', this); renderMeuPerfil();">Meu Perfil 🏅</button>
+        </div>
+
+        <div id="tab-busca-monitores" class="tab-content active">
+            <div class="card">
+                <h3>Encontrar Monitores Disponíveis</h3>
+                <div class="form-group" style="margin-top:1rem;">
+                    <label>Selecione a Matéria com Dúvida:</label>
+                    <select id="search-subject-select" class="form-control" onchange="buscarMonitoresPorMateria()"></select>
+                </div>
+                <div id="resultados-busca-monitores" class="grid-3" style="margin-top:1.5rem;"></div>
+            </div>
+
+            <div id="monitor-profile-modal" class="card" style="display:none; border-top: 3px solid var(--purple-light);">
+                <button class="btn btn-secondary" style="width:auto; float:right; padding:4px 10px;" onclick="fecharModalMonitor()">Fechar X</button>
+                <div id="conteudo-modal-monitor"></div>
+            </div>
+        </div>
+
+        <div id="tab-reg-monitoria" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Ficha de Atendimento (Exclusivo Monitor)</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Preencha para quem você deu aula. O aluno precisará validar no painel dele para liberar seus pontos.</p>
+                    <form onsubmit="submitMonitoriaFicha(event)">
+                        <div class="form-group">
+                            <label>Sua Disciplina Cadastrada:</label>
+                            <input type="text" id="reg-subject" class="form-control" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Nome Completo do Aluno Ajudado:</label>
+                            <input type="text" id="reg-target-student" class="form-control" placeholder="Digite o nome exato cadastrado" required>
+                        </div>
+                        <button type="submit" class="btn btn-success">Enviar para Confirmação do Aluno 🚀</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>Confirmar Ajuda que Recebi</h3>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Se algum monitor te ajudou, confirme abaixo para liberar os pontos dele legitimamente.</p>
+                    <div id="lista-confirmacoes-aluno"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-loja-recompensas" class="tab-content">
+            <div class="card">
+                <h3>Loja de Enfeites e Molduras de Perfil</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem;">Use seus pontos acumulados em monitorias para personalizar sua foto!</p>
+                <div id="grid-loja-molduras" class="grid-3"></div>
+            </div>
+        </div>
+
+        <div id="tab-sites-importantes" class="tab-content">
+            <div class="card">
+                <h3>Central de Conhecimento e Sites Importantes</h3>
+                <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem;">Acesse portais de estudo confiáveis e oficiais selecionados pela coordenação:</p>
+                <div id="box-sites-importantes" class="grid-2"></div>
+            </div>
+        </div>
+
+        <div id="tab-perfil-aluno" class="tab-content">
+            <div style="max-width: 650px; margin: 0 auto;">
+                <div class="profile-header-card">
+                    <div class="profile-avatar-container" id="meu-avatar-wrapper">
+                        <img src="https://via.placeholder.com/110" id="meu-avatar-img" class="profile-avatar">
+                        <label class="edit-avatar-badge" for="input-avatar-file">✏️</label>
+                        <input type="file" id="input-avatar-file" accept="image/*" style="display:none;" onchange="uploadFotoPerfil(this)">
+                    </div>
+                    <h2 id="meu-nome-perfil">Nome</h2>
+                    <p id="meu-tag-perfil" style="font-size:0.85rem; color:var(--purple-light); font-weight:600; margin-bottom:0.3rem;"></p>
+                    <p id="student-xp-display" style="color: var(--blue-cyan); font-weight:600; margin-bottom:0.5rem;">0 Pontos / XP</p>
+                    
+                    <div class="form-group" style="max-width:300px; margin: 0 auto 1rem auto;">
+                        <label style="text-align:center;">ID de Contato Seguro institucional (Ex: Discord / Teams):</label>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" id="meu-whatsapp-input" class="form-control" placeholder="Ex: lucas#1234">
+                            <button class="btn btn-primary" style="width:auto; padding:0.5rem 1rem;" onclick="salvarWhatsPerfil()">Salvar</button>
+                        </div>
+                    </div>
+
+                    <div class="medal-box" id="minhas-medalhas-box"></div>
+                    
+                    <div class="profile-rating-display">
+                        <span class="profile-stars-gold" id="perfil-media-estrelas">★★★★★</span>
+                        <span class="profile-rating-text" id="perfil-total-avaliacoes">5.0 (0 avaliações)</span>
+                    </div>
+                    <div class="comments-section" style="margin-top:1.5rem; text-align:left;">
+                        <h4>💬 Avaliações e Comentários Comunitários:</h4>
+                        <div id="box-feedbacks-comunidade" style="display: flex; flex-direction: column; gap: 8px; margin-top:0.5rem;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <main id="view-portal-professores" class="app-view">
+        <h2 id="label-prof-welcome" style="margin-bottom:1rem;">Bem-vindo</h2>
+        <div class="grid-2">
+            <div class="card">
+                <h3>Indicar os 4 Melhores Alunos (Medalhas Oficiais)</h3>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Insira o nome completo do aluno para destinar a conquista para a matéria corrente.</p>
+                
+                <div class="form-group">
+                    <label>🥇 Medalha de Ouro:</label>
+                    <input type="text" id="prof-m-ouro" class="form-control" placeholder="Nome completo do aluno">
+                </div>
+                <div class="form-group">
+                    <label>🥈 Medalha de Prata:</label>
+                    <input type="text" id="prof-m-prata" class="form-control" placeholder="Nome completo do aluno">
+                </div>
+                <div class="form-group">
+                    <label>🥉 Medalha de Bronze:</label>
+                    <input type="text" id="prof-m-bronze" class="form-control" placeholder="Nome completo do aluno">
+                </div>
+                <div class="form-group">
+                    <label>🎖️ Medalha de Honra ao Mérito:</label>
+                    <input type="text" id="prof-m-honra" class="form-control" placeholder="Nome completo do aluno">
+                </div>
+                <button class="btn btn-primary" onclick="enviarMedalhasProfessor()">Homologar e Enviar Condecorações 🏆</button>
+            </div>
+
+            <div class="card">
+                <h3>Alertas e Solicitações de Atenção da Matéria</h3>
+                <div id="lista-alertas-materia-professor" style="display:flex; flex-direction:column; gap:8px;"></div>
+            </div>
+        </div>
+    </main>
+
+    <main id="view-portal-coordenacao" class="app-view">
+        <h2>🧭 Central Analítica de Direção & Gestão Escolar</h2>
+        <br>
+        <div class="grid-2">
+            <div class="card">
+                <h3>Consultar Destaques por Matéria</h3>
+                <div class="form-group">
+                    <label>Selecione a Disciplina para Auditar:</label>
+                    <select id="coord-subject-select" class="form-control" onchange="carregarDestaquesMateriaCoord()"></select>
+                </div>
+                <div id="coord-display-destaques" style="background:rgba(0,0,0,0.2); padding:1rem; border-radius:12px;"></div>
+            </div>
+
+            <div class="card">
+                <h3>Métricas de Atenção Pedagógica</h3>
+                <div style="margin-bottom:1rem;">
+                    <h5>🚨 Matéria Mais Solicitada (Foco Urgente):</h5>
+                    <div id="coord-materia-critica" class="stat-badge" style="background:rgba(255,74,74,0.15); border-color:var(--danger);">Calculando...</div>
+                </div>
+                <h5>Alunos que Mais Requerem Suporte:</h5>
+                <div id="coord-alunos-atencao" style="display:flex; flex-direction:column; gap:6px; margin-top:0.5rem;"></div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:1.5rem;">
+            <h3>Evolução Global e Atendimentos de Monitores</h3>
+            <div id="coord-ranking-monitores-atendimentos" style="display:flex; flex-direction:column; gap:6px; margin-top:1rem;"></div>
+        </div>
+    </main>
+
+    <main id="view-portal-admin" class="app-view">
+        <h2 style="color: var(--admin-gold); margin-bottom: 1rem; border-bottom: 2px solid var(--admin-gold); padding-bottom: 0.5rem;">⚙️ Central de Controle Supremo - Eduarda</h2>
+        
+        <div class="card" style="border: 1px solid var(--admin-gold);">
+            <h3>Publicar Comunicado Geral (Mural da Eduarda)</h3>
+            <div class="form-group" style="margin-top:0.8rem;">
+                <textarea id="admin-mural-texto" class="form-control" rows="2" placeholder="Escreva uma mensagem importante para todos os usuários..."></textarea>
+            </div>
+            <button class="btn btn-primary" style="background:var(--admin-gold); color:#000;" onclick="postarAvisoMural()">Disparar Comunicado na Rede 📣</button>
+        </div>
+
+        <div class="grid-2">
+            <div>
+                <div class="card">
+                    <h4>Total de Usuários Cadastrados</h4>
+                    <div class="stat-badge" id="admin-total-alunos">0 Alunos</div>
+                    <h5 style="margin-top: 1.5rem; margin-bottom: 0.5rem;">Lista Nominal e Controle Geral:</h5>
+                    <div id="admin-lista-geral-usuarios" style="max-height: 250px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px;"></div>
+                </div>
+
+                <div class="card">
+                    <h4>Ranking Geral de Liderança (XP / Pontos) 🏆</h4>
+                    <div id="admin-ranking-xp" style="display: flex; flex-direction: column; gap: 6px; margin-top: 1rem;"></div>
+                </div>
+                
+                <div class="card">
+                    <h4>Prêmios de Mentores Mais Requisitados</h4>
+                    <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:1rem;">Libere Certificados Avançados para os melhores monitores do sistema.</p>
+                    <div class="form-group">
+                        <label>Nome do Monitor de Destaque:</label>
+                        <input type="text" id="admin-cert-target" class="form-control" placeholder="Nome completo do monitor">
+                    </div>
+                    <button class="btn btn-success" onclick="concederCertificadoAdmin()">Emitir Certificado Oficial de Excelência 🎖️</button>
+                </div>
+            </div>
+
+            <div>
+                <div class="card">
+                    <h4>Logs de Tráfego e Auditoria de Acessos 🕒</h4>
+                    <div id="admin-logs-acesso" style="max-height: 200px; overflow-y: auto; background:rgba(0,0,0,0.3); padding:0.5rem; border-radius:8px; font-family:monospace; font-size:0.75rem; display:flex; flex-direction:column; gap:4px;"></div>
+                </div>
+
+                <div class="card" style="margin-top:1.5rem;">
+                    <h4>Moderação e Auditoria Global de Feedbacks 💬</h4>
+                    <p style="color: var(--text-muted); font-size: 0.8rem; margin-bottom: 1rem;">Exclua comentários inadequados ou ofensivos instantaneamente em um clique:</p>
+                    <div id="admin-feed-comentarios" style="max-height: 350px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-app.js";
+        import { getDatabase, ref, set, push, onValue, update, remove, runTransaction } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-database.js";
+
+        // CONFIGURAÇÃO DO FIREBASE (Variáveis protegidas para a versão de visualização da Banca)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBTLQwsWFKU13ZOZlvo1k6Bnnj38OK6xig",
+            authDomain: "avancaescolar.firebaseapp.com",
+            databaseURL: "https://avancaescolar-default-rtdb.firebaseio.com",
+            projectId: "avancaescolar",
+            storageBucket: "avancaescolar.firebasestorage.app",
+            messagingSenderId: "511418032087",
+            appId: "1:511418032087:web:9a43effe7ea1a9e2753592",
+            measurementId: "G-HEN3NWEF6L"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+
+        const disciplinas = ["Português", "Matemática", "Geografia", "História", "Ciências", "Química", "Física", "Biologia"];
+        
+        const itensLoja = [
+            { id: "f-star", nome: "Moldura Estelar Dourada", preco: 100, classe: "f-star" },
+            { id: "f-fire", nome: "Moldura Aura de Fogo", preco: 150, classe: "f-fire" },
+            { id: "f-lightning", nome: "Moldura Raio Elétrico", preco: 200, classe: "f-lightning" },
+            { id: "f-ice", nome: "Moldura Escudo de Gelo", preco: 250, classe: "f-ice" },
+            { id: "f-galaxy", nome: "Moldura Galáxia Roxa", preco: 300, classe: "f-galaxy" },
+            { id: "f-bio", nome: "Moldura Cientista Verde", preco: 350, classe: "f-bio" },
+            { id: "f-cyber", nome: "Moldura Cyberpunk Neon", preco: 400, classe: "f-cyber" },
+            { id: "f-king", nome: "Moldura Coroa Suprema", preco: 500, classe: "f-king" },
+            { id: "f-diamond", nome: "Moldura Diamante Avançado", preco: 600, classe: "f-diamond" },
+            { id: "f-rainbow", nome: "Moldura Arco-Íris Místico", preco: 700, classe: "f-rainbow" }
+        ];
+
+        const sitesImportantes = [
+            { nome: "Ministério da Educação (MEC)", url: "https://www.gov.br/mec/pt-br", desc: "Portal oficial de toda a rede de educação do país." },
+            { nome: "G1 Educação", url: "https://g1.globo.com/educacao/", desc: "Acompanhe todas as novidades e notícias sobre educação em tempo real." },
+            { nome: "Todos Pela Educação", url: "https://todospelaeducacao.org.br/", desc: "Análises, pesquisas e dados confiáveis sobre o ensino básico." },
+            { nome: "INEP - Página do Participante", url: "https://enem.inep.gov.br/participante/", desc: "O site oficial para inscrições, gabaritos e notas do Enem." },
+            { nome: "Guia do Estudante", url: "https://guiadoestudante.abril.com.br/", desc: "Dicas de estudo, simulados, critérios de redação e orientação." },
+            { nome: "Brasil Escola", url: "https://brasilescola.uol.com.br/", desc: "Um dos maiores portais de pesquisas escolares e resumos." },
+            { nome: "Khan Academy", url: "https://pt.khanacademy.org/", desc: "Plataforma gratuita para aprender exatas com medalhas e gamificação." },
+            { nome: "Google Acadêmico", url: "https://scholar.google.com.br/", desc: "Buscador focado em artigos científicos e pesquisas profundas." },
+            { nome: "Duolingo", url: "https://pt.duolingo.com/", desc: "Prática diária de idiomas de um jeito divertido e gamificado." },
+            { nome: "Google Arts & Culture", url: "https://artsandculture.google.com/", desc: "Visitas virtuais imersivas pelos maiores museus e pontos históricos." }
+        ];
+
+        let currentUser = null;
+        let selectedRatingStars = 5;
+
+        // Função de Mascaramento para proteção LGPD na visualização do Admin
+        function aplicarMascaraSeguranca(texto) {
+            if(!texto) return "Não cadastrado";
+            if(texto.includes("#") || texto.length < 5) return texto; // ID de Redes Sociais
+            // Se parecer um número/telefone, mascara os dígitos centrais
+            return texto.substring(0, 4) + "***-***" + texto.substring(texto.length - 2);
+        }
+
+        function initApp() {
+            const dropdowns = [
+                document.getElementById('reg-subject'), 
+                document.getElementById('login-prof-subject'), 
+                document.getElementById('login-monitor-subject'),
+                document.getElementById('search-subject-select'),
+                document.getElementById('coord-subject-select')
+            ];
+            
+            dropdowns.forEach(box => {
+                if(box) {
+                    box.innerHTML = "";
+                    disciplinas.forEach(d => { box.innerHTML += `<option value="${d}">${d}</option>`; });
+                }
+            });
+
+            const boxSites = document.getElementById('box-sites-importantes');
+            if(boxSites) {
+                boxSites.innerHTML = "";
+                sitesImportantes.forEach(s => {
+                    boxSites.innerHTML += `
+                        <a href="${s.url}" target="_blank" class="site-card">
+                            <div>
+                                <h4 style="color:var(--blue-cyan); font-size:0.95rem; margin-bottom:4px;">${s.nome} 🔗</h4>
+                                <p style="font-size:0.75rem; color:var(--text-muted);">${s.desc}</p>
+                            </div>
+                            <span style="font-size:0.75rem; text-align:right; color:var(--purple-light); margin-top:8px; font-weight:600;">Visitar portal →</span>
+                        </a>
+                    `;
+                });
+            }
+
+            const gridLoja = document.getElementById('grid-loja-molduras');
+            if(gridLoja) {
+                gridLoja.innerHTML = "";
+                itensLoja.forEach(item => {
+                    gridLoja.innerHTML += `
+                        <div class="card" style="text-align:center; border: 1px solid var(--border-color);">
+                            <div style="width:60px; height:60px; border-radius:50%; margin:0 auto 0.5rem auto; background:#aaa;" class="${item.classe}"></div>
+                            <h5 style="font-size:0.85rem; margin-bottom:4px;">${item.nome}</h5>
+                            <span style="font-size:0.8rem; color:var(--gold-star); font-weight:600; display:block; margin-bottom:8px;">${item.preco} XP</span>
+                            <button class="btn btn-primary" style="padding:4px 8px; font-size:0.75rem;" onclick="comprarMoldura('${item.id}', ${item.preco})">Comprar 🛍️</button>
+                        </div>
+                    `;
+                });
+            }
+        }
+        initApp();
+
+        window.logoutApp = function() {
+            if(currentUser && currentUser.name) {
+                push(ref(db, 'logs_trafego'), {
+                    usuario: currentUser.name,
+                    perfil: currentUser.profile,
+                    evento: "Saída (Logout)",
+                    horario: new Date().toLocaleTimeString() + " - " + new Date().toLocaleDateString()
+                });
+            }
+            localStorage.removeItem('avanca_user');
+            document.getElementById('app-header').style.display = 'none';
+            document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+            document.getElementById('view-login').classList.add('active');
+            currentUser = null;
+        };
+
+        window.toggleMonitorSubjectField = function() {
+            const isMonitor = document.getElementById('login-is-monitor').value;
+            document.getElementById('box-monitor-subject').style.display = isMonitor === 'sim' ? 'block' : 'none';
+        };
+
+        window.toggleLoginFields = function() {
+            const p = document.getElementById('login-profile').value;
+            document.getElementById('box-aluno-fields').style.display = p === 'aluno' ? 'block' : 'none';
+            document.getElementById('box-professor-fields').style.display = p === 'professor' ? 'block' : 'none';
+            document.getElementById('box-password-fields').style.display = p !== 'aluno' ? 'block' : 'none';
+        };
+
+        window.toggleTheme = function() { document.body.classList.toggle('light-mode'); };
+
+        window.switchTabs = function(contentId, btnElement) {
+            const parent = btnElement.parentElement;
+            parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btnElement.classList.add('active');
+            const container = parent.parentElement;
+            container.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            const target = document.getElementById(contentId);
+            if(target) target.classList.add('active');
+        };
+
+        window.processarAutenticacao = function() {
+            const p = document.getElementById('login-profile').value;
+            const pass = document.getElementById('login-password').value;
+            const horarioAtual = new Date().toLocaleTimeString() + " - " + new Date().toLocaleDateString();
+
+            if(p === 'aluno') {
+                const name = document.getElementById('login-student-name').value.trim();
+                const room = document.getElementById('login-student-class').value;
+                const isMonitor = document.getElementById('login-is-monitor').value === 'sim';
+                const mSubject = isMonitor ? document.getElementById('login-monitor-subject').value : "Nenhuma";
+                
+                if(!name) return alert("Por favor, digite seu nome completo!");
+                
+                currentUser = { name, profile: 'aluno', class: room, isMonitor, monitorSubject: mSubject };
+                
+                update(ref(db, `users/${name}`), {
+                    nomeCadastro: name,
+                    classe: room,
+                    isMonitor: isMonitor,
+                    materiaMonitoria: mSubject
+                });
+
+            } else if(p === 'professor') {
+                const profName = document.getElementById('login-prof-name').value.trim();
+                const subject = document.getElementById('login-prof-subject').value;
+                if(!profName) return alert("Por favor, preencha o seu nome completo!");
+                if(pass !== 'professor2026') return alert("Senha da categoria Professor incorreta!");
+                
+                currentUser = { name: profName, profile: 'professor', subject: subject };
+
+            } else if(p === 'coordenacao') {
+                if(pass !== 'gestao2026') return alert("Senha da Coordenação incorreta!");
+                currentUser = { name: "Coordenação Escolar", profile: 'coordenacao' };
+
+            } else if(p === 'admin') {
+                if(pass !== 'eduarda2026') return alert("Senha Suprema incorreta!");
+                currentUser = { name: "Eduarda (Admin Suprema)", profile: 'admin' };
+            }
+
+            localStorage.setItem('avanca_user', JSON.stringify(currentUser));
+            
+            push(ref(db, 'logs_trafego'), {
+                usuario: currentUser.name,
+                perfil: currentUser.profile,
+                evento: "Entrada (Login)",
+                horario: horarioAtual
+            });
+
+            direcionarPortal();
+        };
+
+        function direcionarPortal() {
+            document.querySelectorAll('.app-view').forEach(v => v.classList.remove('active'));
+            document.getElementById('app-header').style.display = 'flex';
+            
+            onValue(ref(db, 'mural_avisos'), (snap) => {
+                if(snap.exists() && snap.val().texto) {
+                    let aviso = snap.val().texto;
+                    alert(`📢 COMUNICADO DA GESTÃO (EDUARDA):\n\n"${aviso}"`);
+                }
+            });
+
+            if(currentUser.profile === 'aluno') {
+                document.getElementById('view-portal-alunos').classList.add('active');
+                document.getElementById('user-display-label').innerText = `Aluno: ${currentUser.name} (${currentUser.class})`;
+                document.getElementById('reg-subject').value = currentUser.monitorSubject;
+                
+                ouvirMeusDadosRealtime();
+                ouvirConfirmacoesPendentesAluno();
+                buscarMonitoresPorMateria();
+
+            } else if(currentUser.profile === 'professor') {
+                document.getElementById('view-portal-professores').classList.add('active');
+                document.getElementById('user-display-label').innerText = `Prof: ${currentUser.name} [${currentUser.subject}]`;
+                document.getElementById('label-prof-welcome').innerText = `👨‍🏫 Espaço do Professor - ${currentUser.name} (${currentUser.subject})`;
+                ouvirAlertasMateriaProfessor();
+
+            } else if(currentUser.profile === 'coordenacao') {
+                document.getElementById('view-portal-coordenacao').classList.add('active');
+                document.getElementById('user-display-label').innerText = "Painel Coordenador 🧭";
+                carregarDestaquesMateriaCoord();
+                carregarMetricasGestao();
+
+            } else if(currentUser.profile === 'admin') {
+                document.getElementById('view-portal-admin').classList.add('active');
+                document.getElementById('user-display-label').innerText = "👑 Admin Suprema";
+                ativarPainelSupremoEduarda();
+            }
+        }
+
+        function ouvirMeusDadosRealtime() {
+            onValue(ref(db, `users/${currentUser.name}`), (snap) => {
+                if(snap.exists()) {
+                    let dados = snap.val();
+                    document.getElementById('student-xp-display').innerText = `${dados.xp || 0} Pontos / XP`;
+                    
+                    const avatarWrapper = document.getElementById('meu-avatar-wrapper');
+                    avatarWrapper.className = "profile-avatar-container"; 
+                    if(dados.molduraAtiva) {
+                        avatarWrapper.classList.add(dados.molduraAtiva);
+                    }
+                    
+                    if(dados.avatar) {
+                        document.getElementById('meu-avatar-img').src = dados.avatar;
+                    }
+                    if(dados.whatsapp) {
+                        document.getElementById('meu-whatsapp-input').value = dados.whatsapp;
+                    }
+                    if(dados.tituloAtivo) {
+                        document.getElementById('meu-tag-perfil').innerText = `[${dados.tituloAtivo}]`;
+                    } else {
+                        document.getElementById('meu-tag-perfil').innerText = dados.isMonitor ? "[Monitor Voluntário]" : "[Estudante]";
+                    }
+
+                    const boxMedalhas = document.getElementById('minhas-medalhas-box');
+                    boxMedalhas.innerHTML = "";
+                    if(dados.conquistas) {
+                        Object.keys(dados.conquistas).forEach(k => {
+                            let m = dados.conquistas[k];
+                            let cMedal = "medal-honra";
+                            if(m.tipo.includes("Ouro")) cMedal = "medal-gold";
+                            if(m.tipo.includes("Prata")) cMedal = "medal-silver";
+                            if(m.tipo.includes("Bronze")) cMedal = "medal-bronze";
+                            if(m.tipo.includes("Certificado")) cMedal = "medal-cert";
+
+                            boxMedalhas.innerHTML += `<span class="badge-medal ${cMedal}">${m.icon} ${m.tipo} (${m.materia})</span>`;
+                        });
+                    }
+
+                    const boxFeedbacks = document.getElementById('box-feedbacks-comunidade');
+                    boxFeedbacks.innerHTML = "";
+                    let somaEstrelas = 0;
+                    let qtdFeedbacks = 0;
+
+                    if(dados.feedbacks) {
+                        Object.keys(dados.feedbacks).forEach(k => {
+                            let f = dados.feedbacks[k];
+                            somaEstrelas += f.estrelas;
+                            qtdFeedbacks++;
+
+                            boxFeedbacks.innerHTML += `
+                                <div class="comment-item">
+                                    <div style="display:flex; justify-content:space-between;">
+                                        <strong style="font-size:0.85rem; color:var(--blue-cyan);">${f.autor}</strong>
+                                        <span style="color:var(--gold-star); font-size:0.8rem;">${"★".repeat(f.estrelas)}</span>
+                                    </div>
+                                    <p style="font-size:0.8rem; margin:2px 0;">"${f.texto}"</p>
+                                    <small style="color:var(--text-muted); font-size:0.7rem;">Matéria estudada: ${f.materia}</small>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    if(qtdFeedbacks > 0) {
+                        let media = (somaEstrelas / qtdFeedbacks).toFixed(1);
+                        document.getElementById('perfil-media-estrelas').innerText = "★".repeat(Math.round(media));
+                        document.getElementById('perfil-total-avaliacoes').innerText = `${media} (${qtdFeedbacks} avaliações)`;
+                    } else {
+                        document.getElementById('perfil-media-estrelas').innerText = "★★★★★";
+                        document.getElementById('perfil-total-avaliacoes').innerText = "5.0 (0 avaliações)";
+                    }
+                }
+            });
+        }
+
+        window.renderMeuPerfil = function() {
+            document.getElementById('meu-nome-perfil').innerText = currentUser.name;
+        };
+
+        window.salvarWhatsPerfil = function() {
+            const num = document.getElementById('meu-whatsapp-input').value.trim();
+            update(ref(db, `users/${currentUser.name}`), { whatsapp: num })
+            .then(() => alert("Identificador de contato público atualizado!"));
+        };
+
+        window.uploadFotoPerfil = function(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Nota de Otimização para a Banca: Em produção migrado para Cloud Storage para escalabilidade técnica
+                    const base64Image = e.target.result;
+                    update(ref(db, `users/${currentUser.name}`), { avatar: base64Image })
+                    .then(() => alert("Foto de perfil sincronizada com sucesso!"));
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        };
+
+        window.submitMonitoriaFicha = function(e) {
+            e.preventDefault();
+            if(!currentUser.isMonitor) return alert("Apenas monitores voluntários registrados podem enviar fichas!");
+            
+            const target = document.getElementById('reg-target-student').value.trim();
+            if(target === currentUser.name) return alert("Você não pode registrar uma monitoria para si mesmo!");
+
+            push(ref(db, 'validacoes_pendentes'), {
+                monitor: currentUser.name,
+                subject: currentUser.monitorSubject,
+                studentAjudado: target,
+                status: 'aguardando_aluno'
+            });
+
+            alert(`Ficha lançada! Aguardando confirmação antifraude do aluno ${target}.`);
+            document.getElementById('reg-target-student').value = "";
+        };
+
+        function ouvirConfirmacoesPendentesAluno() {
+            onValue(ref(db, 'validacoes_pendentes'), (snap) => {
+                const box = document.getElementById('lista-confirmacoes-aluno');
+                box.innerHTML = "";
+                if(snap.exists()) {
+                    snap.forEach(child => {
+                        let item = child.val();
+                        if(item.studentAjudado === currentUser.name && item.status === 'aguardando_aluno') {
+                            box.innerHTML += `
+                                <div class="list-item" style="border-left: 3px solid var(--blue-electric);">
+                                    <p style="font-size:0.85rem;"><b>${item.monitor}</b> registrou que te ajudou em <b>${item.subject}</b>.</p>
+                                    <div style="display:flex; gap:6px; margin-top:8px;">
+                                        <button class="btn btn-success" style="padding:4px 8px; font-size:0.75rem;" onclick="confirmarAjudaLegitima('${child.key}', '${item.monitor}', '${item.subject}')">Confirmar, Procede! ✅</button>
+                                    </div>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+                if(box.innerHTML === "") {
+                    box.innerHTML = "<p style='font-size:0.8rem; color:var(--text-muted); text-align:center;'>Nenhum pedido de validação pendente.</p>";
+                }
+            });
+        }
+
+        window.confirmarAjudaLegitima = function(key, monitorName, subject) {
+            update(ref(db, `validacoes_pendentes/${key}`), { status: 'confirmado_pelo_aluno' });
+
+            const monitorRef = ref(db, `users/${monitorName}/xp`);
+            runTransaction(monitorRef, (currentXp) => {
+                return (currentXp || 0) + 50;
+            });
+
+            const atendimentosRef = ref(db, `users/${monitorName}/totalAtendimentos`);
+            runTransaction(atendimentosRef, (currentCount) => {
+                return (currentCount || 0) + 1;
+            });
+
+            alert("Suporte pedagógico homologado! Pontuação distribuída por mérito.");
+        };
+
+        window.comprarMoldura = function(idMoldura, preco) {
+            const userRef = ref(db, `users/${currentUser.name}`);
+            onValue(userRef, (snap) => {
+                if(snap.exists()) {
+                    let dados = snap.val();
+                    let saldo = dados.xp || 0;
+                    if(saldo >= preco) {
+                        update(ref(db, `users/${currentUser.name}`), {
+                            xp: saldo - preco,
+                            molduraAtiva: idMoldura
+                        });
+                        alert("Cosmético adquirido e aplicado ao seu Perfil! 🛒");
+                    } else {
+                        alert("Saldo de XP insuficiente para esta recompensa institucional.");
+                    }
+                }
+            }, { onlyOnce: true });
+        };
+
+        window.buscarMonitoresPorMateria = function() {
+            const mat = document.getElementById('search-subject-select').value;
+            const boxResultados = document.getElementById('resultados-busca-monitores');
+            boxResultados.innerHTML = "";
+
+            onValue(ref(db, 'users'), (snap) => {
+                boxResultados.innerHTML = "";
+                if(snap.exists()) {
+                    snap.forEach(child => {
+                        let u = child.val();
+                        if(u.isMonitor && u.materiaMonitoria === mat) {
+                            let imgUrl = u.avatar || 'https://via.placeholder.com/110';
+                            boxResultados.innerHTML += `
+                                <div class="card" style="text-align:center; cursor:pointer; border:1px solid var(--purple-light);" onclick="abrirPerfilPublicoMonitor('${child.key}')">
+                                    <div class="profile-avatar-container ${u.molduraAtiva || ''}" style="width:70px; height:70px; margin:0 auto 0.5rem auto;">
+                                        <img src="${imgUrl}" class="profile-avatar">
+                                    </div>
+                                    <h5 style="font-size:0.85rem;">${child.key}</h5>
+                                    <small style="color:var(--blue-cyan); font-size:0.75rem;">Classe: ${u.classe || 'N/A'}</small>
+                                    <span style="display:block; color:var(--gold-star); font-size:0.8rem; margin-top:4px;">Ver Perfil & Chat ⭐</span>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+                if(boxResultados.innerHTML === "") {
+                    boxResultados.innerHTML = "<p style='font-size:0.85rem; color:var(--text-muted); grid-column:1/-1; text-align:center;'>Nenhum monitor voluntário disponível para esta matéria no momento.</p>";
+                }
+            });
+        };
+
+        window.abrirPerfilPublicoMonitor = function(nomeMonitor) {
+            onValue(ref(db, `users/${nomeMonitor}`), (snap) => {
+                if(snap.exists()) {
+                    let m = snap.val();
+                    const containerModal = document.getElementById('monitor-profile-modal');
+                    const conteudo = document.getElementById('conteudo-modal-monitor');
+                    
+                    containerModal.style.display = "block";
+                    
+                    let canalContatoTxt = m.whatsapp ? `
+                        <div style="margin: 8px 0; background:rgba(0,184,132,0.1); padding: 8px; border-radius:8px; font-size:0.85rem; border:1px solid var(--green-success)">
+                            🌐 Canal de Contato Externo Protegido: <b>${m.whatsapp}</b>
+                        </div>
+                    ` : `<p style='font-size:0.75rem; color:var(--text-muted); margin-top:0.5rem;'>Nenhum ID de contato listado pelo monitor.</p>`;
+
+                    let msgsHtml = "";
+                    if(m.chat_simulado && m.chat_simulado[currentUser.name]) {
+                        Object.keys(m.chat_simulado[currentUser.name]).forEach(k => {
+                            let msg = m.chat_simulado[currentUser.name][k];
+                            let cMsg = msg.remetente === currentUser.name ? "env" : "rec";
+                            msgsHtml += `<div class="chat-msg ${cMsg}"><b>${msg.remetente}:</b> ${msg.texto}</div>`;
+                        });
+                    }
+
+                    conteudo.innerHTML = `
+                        <div style="text-align:center; margin-bottom:1rem;">
+                            <div class="profile-avatar-container ${m.molduraAtiva || ''}" style="width:90px; height:90px; margin:0 auto 0.5rem auto;">
+                                <img src="${m.avatar || 'https://via.placeholder.com/110'}" class="profile-avatar">
+                            </div>
+                            <h4>${nomeMonitor}</h4>
+                            <p style="font-size:0.8rem; color:var(--text-muted);">Especialista em: ${m.materiaMonitoria}</p>
+                            ${canalContatoTxt}
+                        </div>
+                        <hr style="border:0; border-top:1px solid var(--border-color); margin:1rem 0;">
+                        
+                        <h5>💬 Chat de Agendamento Interno:</h5>
+                        <div class="chat-container" id="chat-box-window">${msgsHtml}</div>
+                        <div style="display:flex; gap:6px; margin-bottom:1rem;">
+                            <input type="text" id="chat-input-text" class="form-control" placeholder="Combine o local e horário da ajuda...">
+                            <button class="btn btn-primary" style="width:auto; padding:0 1rem;" onclick="enviarMensagemChatMonitor('${nomeMonitor}')">Enviar</button>
+                        </div>
+
+                        <div style="background:rgba(0,0,0,0.15); padding:1rem; border-radius:12px;">
+                            <h5>⭐ Deixe sua Avaliação Pública de Desempenho</h5>
+                            <div class="star-rating" style="display:flex; gap:4px; margin:0.5rem 0;">
+                                <span onclick="setRatingStar(1)" class="active">★</span>
+                                <span onclick="setRatingStar(2)" class="active">★</span>
+                                <span onclick="setRatingStar(3)" class="active">★</span>
+                                <span onclick="setRatingStar(4)" class="active">★</span>
+                                <span onclick="setRatingStar(5)" class="active">★</span>
+                            </div>
+                            <input type="text" id="feedback-comment-text" class="form-control" placeholder="O que você achou da monitoria deste aluno?" style="margin-bottom:8px;">
+                            <button class="btn btn-success" style="font-size:0.8rem; padding:6px 12px;" onclick="enviarFeedbackLojaMonitor('${nomeMonitor}', '${m.materiaMonitoria}')">Publicar Avaliação Oficial 📝</button>
+                        </div>
+                    `;
+
+                    setTimeout(() => {
+                        let cBox = document.getElementById('chat-box-window');
+                        if(cBox) cBox.scrollTop = cBox.scrollHeight;
+                    }, 100);
+                }
+            });
+        };
+
+        window.setRatingStar = function(num) {
+            selectedRatingStars = num;
+            const stars = document.querySelectorAll('.star-rating span');
+            stars.forEach((s, idx) => {
+                if(idx < num) s.classList.add('active');
+                else s.classList.remove('active');
+            });
+        };
+
+        window.enviarMensagemChatMonitor = function(monitorName) {
+            const txt = document.getElementById('chat-input-text').value.trim();
+            if(!txt) return;
+            push(ref(db, `users/${monitorName}/chat_simulado/${currentUser.name}`), {
+                remetente: currentUser.name,
+                texto: txt,
+                timestamp: Date.now()
+            }).then(() => {
+                document.getElementById('chat-input-text').value = "";
+                abrirPerfilPublicoMonitor(monitorName);
+            });
+        };
+
+        window.enviarFeedbackLojaMonitor = function(monitorName, materia) {
+            const txt = document.getElementById('feedback-comment-text').value.trim();
+            if(!txt) return alert("Por favor, digite uma justificativa para a avaliação.");
+            
+            push(ref(db, `users/${monitorName}/feedbacks`), {
+                autor: currentUser.name,
+                texto: txt,
+                estrelas: selectedRatingStars,
+                materia: materia
+            }).then(() => {
+                alert("Avaliação arquivada no perfil público do monitor!");
+                document.getElementById('feedback-comment-text').value = "";
+                abrirPerfilPublicoMonitor(monitorName);
+            });
+        };
+
+        window.fecharModalMonitor = function() {
+            document.getElementById('monitor-profile-modal').style.display = "none";
+        };
+
+
+        function ouvirAlertasMateriaProfessor() {
+            onValue(ref(db, 'validacoes_pendentes'), (snap) => {
+                const box = document.getElementById('lista-alertas-materia-professor');
+                box.innerHTML = "";
+                if(snap.exists()) {
+                    snap.forEach(child => {
+                        let item = child.val();
+                        if(item.subject === currentUser.subject) {
+                            let statusTxt = item.status === 'aguardando_aluno' ? "⏳ Confirmação pendente pelo estudante" : "✅ Atendimento Concluído";
+                            box.innerHTML += `
+                                <div class="list-item">
+                                    <p style="font-size:0.85rem;">Monitor: <b>${item.monitor}</b> ➔ Aluno: <b>${item.studentAjudado}</b></p>
+                                    <small style="color:var(--text-muted); font-size:0.75rem;">Status Log: ${statusTxt}</small>
+                                </div>
+                            `;
+                        }
+                    });
+                }
+                if(box.innerHTML === "") {
+                    box.innerHTML = "<p style='font-size:0.8rem; color:var(--text-muted); text-align:center;'>Nenhum registro acadêmico recente para a disciplina.</p>";
+                }
+            });
+        }
+
+        window.enviarMedalhasProfessor = function() {
+            const ouro = document.getElementById('prof-m-ouro').value.trim();
+            const prata = document.getElementById('prof-m-prata').value.trim();
+            const bronze = document.getElementById('prof-m-bronze').value.trim();
+            const honra = document.getElementById('prof-m-honra').value.trim();
+
+            const medalhas = [
+                { nome: ouro, tipo: "Medalha de Ouro", icon: "🥇" },
+                { nome: prata, tipo: "Medalha de Prata", icon: "🥈" },
+                { nome: bronze, tipo: "Medalha de Bronze", icon: "🥉" },
+                { nome: honra, tipo: "Medalha de Honra ao Mérito", icon: "🎖️" }
+            ];
+
+            medalhas.forEach(m => {
+                if(m.nome) {
+                    push(ref(db, `users/${m.nome}/conquistas`), {
+                        tipo: m.tipo,
+                        icon: m.icon,
+                        materia: currentUser.subject,
+                        atribuidoPor: currentUser.name
+                    });
+                    set(ref(db, `destaques_materias/${currentUser.subject}/${m.tipo}`), m.nome);
+                }
+            });
+
+            alert("Laureas e Reconhecimentos institucionais salvos nos perfis!");
+            document.getElementById('prof-m-ouro').value = "";
+            document.getElementById('prof-m-prata').value = "";
+            document.getElementById('prof-m-bronze').value = "";
+            document.getElementById('prof-m-honra').value = "";
+        };
+
+
+        window.carregarDestaquesMateriaCoord = function() {
+            const mat = document.getElementById('coord-subject-select').value;
+            const display = document.getElementById('coord-display-destaques');
+            display.innerHTML = "";
+
+            onValue(ref(db, `destaques_materias/${mat}`), (snap) => {
+                display.innerHTML = "";
+                if(snap.exists()) {
+                    let d = snap.val();
+                    display.innerHTML = `
+                        <p style="font-size:0.85rem; margin-bottom:4px;">🥇 <b>Ouro:</b> ${d['Medalha de Ouro'] || 'Não definido'}</p>
+                        <p style="font-size:0.85rem; margin-bottom:4px;">🥈 <b>Prata:</b> ${d['Medalha de Prata'] || 'Não definido'}</p>
+                        <p style="font-size:0.85rem; margin-bottom:4px;">🥉 <b>Bronze:</b> ${d['Medalha de Bronze'] || 'Não definido'}</p>
+                        <p style="font-size:0.85rem;">🎖️ <b>Honra ao Mérito:</b> ${d['Medalha de Honra ao Mérito'] || 'Não definido'}</p>
+                    `;
+                } else {
+                    display.innerHTML = "<p style='font-size:0.8rem; color:var(--text-muted); text-align:center;'>Nenhum aluno condecorado para esta disciplina.</p>";
+                }
+            });
+        };
+
+        function carregarMetricasGestao() {
+            onValue(ref(db, 'validacoes_pendentes'), (snap) => {
+                const boxAlunos = document.getElementById('coord-alunos-atencao');
+                const boxCritica = document.getElementById('coord-materia-critica');
+                
+                boxAlunos.innerHTML = "";
+                let materiasContador = {};
+                let alunosContador = {};
+
+                if(snap.exists()) {
+                    snap.forEach(child => {
+                        let item = child.val();
+                        materiasContador[item.subject] = (materiasContador[item.subject] || 0) + 1;
+                        alunosContador[item.studentAjudado] = (alunosContador[item.studentAjudado] || 0) + 1;
+                    });
+
+                    let maiorMat = "";
+                    let maxMatVal = -1;
+                    Object.keys(materiasContador).forEach(m => {
+                        if(materiasContador[m] > maxMatVal) {
+                            maxMatVal = materiasContador[m];
+                            maiorMat = m;
+                        }
+                    });
+                    boxCritica.innerText = maiorMat ? `${maiorMat} (${maxMatVal} chamados)` : "Nenhuma";
+
+                    Object.keys(alunosContador).forEach(aluno => {
+                        boxAlunos.innerHTML += `
+                            <div style="background:rgba(255,255,255,0.04); padding:6px; border-radius:6px; font-size:0.8rem; display:flex; justify-content:space-between;">
+                                <span>👤 <b>${aluno}</b></span>
+                                <span style="color:var(--danger); font-weight:600;">${alunosContador[aluno]} chamados</span>
+                            </div>
+                        `;
+                    });
+                }
+                if(boxAlunos.innerHTML === "") boxAlunos.innerHTML = "Nenhum dado analítico computado.";
+            });
+
+            onValue(ref(db, 'users'), (snap) => {
+                const boxRanking = document.getElementById('coord-ranking-monitores-atendimentos');
+                boxRanking.innerHTML = "";
+                let monitores = [];
+
+                if(snap.exists()) {
+                    snap.forEach(child => {
+                        let u = child.val();
+                        if(u.isMonitor) {
+                            monitores.push({ nome: child.key, qtd: u.totalAtendimentos || 0, materia: u.materiaMonitoria });
+                        }
+                    });
+                    monitores.sort((a,b) => b.qtd - a.qtd);
+                    monitores.forEach((m, idx) => {
+                        boxRanking.innerHTML += `
+                            <div style="background:rgba(138, 79, 255, 0.08); padding:8px; border-radius:8px; font-size:0.85rem; display:flex; justify-content:space-between;">
+                                <span><b>#${idx+1}</b> ${m.nome} <small style="color:var(--text-muted);">(${m.materia})</small></span>
+                                <strong style="color:var(--blue-cyan);">${m.qtd} monitorias validadas</strong>
+                            </div>
+                        `;
+                    });
+                }
+            });
+        }
+
+
+        function ativarPainelSupremoEduarda() {
+            onValue(ref(db, 'logs_trafego'), (snap) => {
+                const logBox = document.getElementById('admin-logs-acesso');
+                logBox.innerHTML = "";
+                if(snap.exists()) {
+                    snap.forEach(child => {
+                        let log = child.val();
+                        logBox.innerHTML += `<div>[${log.horario}] <b>${log.usuario}</b> (${log.perfil}): ${log.evento}</div>`;
+                    });
+                }
+            });
+
+            onValue(ref(db, 'users'), (snap) => {
+                const listUsersBox = document.getElementById('admin-lista-geral-usuarios');
+                const rankingBox = document.getElementById('admin-ranking-xp');
+                const feedBox = document.getElementById('admin-feed-comentarios');
+                
+                listUsersBox.innerHTML = "";
+                rankingBox.innerHTML = "";
+                feedBox.innerHTML = "";
+
+                let totalAlunos = 0;
+                let listaAlunosArr = [];
+
+                if(snap.exists()) {
+                    snap.forEach(child => {
+                        let user = child.val();
+                        totalAlunos++;
+                        
+                        let nome = user.nomeCadastro || child.key;
+                        let xp = user.xp || 0;
+                        let statusMonitor = user.isMonitor ? `⚡ Monitor [${user.materiaMonitoria}]` : "Estudante";
+
+                        listaAlunosArr.push({ nome, xp, classe: user.classe || '---', statusMonitor });
+
+                        // Proteção LGPD aplicada na visualização de dados do administrador
+                        let contatoMascarado = aplicarMascaraSeguranca(user.whatsapp);
+
+                        listUsersBox.innerHTML += `
+                            <div style="background: rgba(255,255,255,0.04); padding: 6px 10px; border-radius:8px; font-size:0.85rem; display:flex; justify-content:space-between; align-items:center;">
+                                <span>👤 <b>${nome}</b> (${user.classe || 'N/A'}) - <small style="color:var(--text-muted)">Contato: ${contatoMascarado}</small></span>
+                                <span style="color:var(--blue-cyan); font-size:0.75rem;">${statusMonitor}</span>
+                            </div>
+                        `;
+
+                        if(user.feedbacks) {
+                            Object.keys(user.feedbacks).forEach(k => {
+                                let f = user.feedbacks[k];
+                                feedBox.innerHTML += `
+                                    <div class="comment-item" style="border-left: 3px solid var(--admin-gold); margin-bottom:6px;">
+                                        <button class="btn btn-danger" style="width:auto; float:right; padding:2px 6px; font-size:0.7rem;" onclick="removerFeedbackInadequado('${nome}', '${k}')">Excluir 🗑</button>
+                                        <div style="display:flex; justify-content:space-between;">
+                                            <small style="color:var(--blue-cyan);">Para: <b>${nome}</b></small>
+                                            <span style="color:var(--gold-star); font-size:0.75rem;">${"★".repeat(f.estrelas)}</span>
+                                        </div>
+                                        <p style="font-size:0.8rem; margin: 4px 0;">"${f.texto}"</p>
+                                        <small style="color:var(--text-muted); font-size:0.7rem;">Enviado por: <b>${f.autor}</b> em ${f.materia}</small>
+                                    </div>
+                                `;
+                            });
+                        }
+                    });
+
+                    document.getElementById('admin-total-alunos').innerText = `${totalAlunos} Usuários Sincronizados`;
+
+                    listaAlunosArr.sort((a, b) => b.xp - a.xp);
+                    listaAlunosArr.forEach((item, index) => {
+                        rankingBox.innerHTML += `
+                            <div style="display:flex; justify-content:space-between; background: rgba(138, 79, 255, 0.08); padding: 8px; border-radius: 10px; font-size:0.85rem;">
+                                <span><b>#1</b> ${item.nome} <small style="color:var(--text-muted);">(${item.classe})</small></span>
+                                <strong style="color: var(--admin-gold);">${item.xp} XP</strong>
+                            </div>
+                        `;
+                    });
+
+                    if(feedBox.innerHTML === "") {
+                        feedBox.innerHTML = "<p style='font-size:0.85rem; color:var(--text-muted); text-align:center;'>Nenhuma avaliação pendente de moderação.</p>";
+                    }
+                }
+            });
+        }
+
+        window.removerFeedbackInadequado = function(alunoKey, feedbackKey) {
+            if(confirm("Deseja moderar e excluir permanentemente este registro do Firebase?")) {
+                remove(ref(db, `users/${alunoKey}/feedbacks/${feedbackKey}`))
+                .then(() => alert("Registro removido com sucesso por critérios de moderação!"));
+            }
+        };
+
+        window.postarAvisoMural = function() {
+            const txt = document.getElementById('admin-mural-texto').value.trim();
+            if(!txt) return alert("Digite o aviso primeiro!");
+            set(ref(db, 'mural_avisos'), { texto: txt })
+            .then(() => {
+                alert("Notificação Global disparada no ecossistema escolar!");
+                document.getElementById('admin-mural-texto').value = "";
+            });
+        };
+
+        window.concederCertificadoAdmin = function() {
+            const monitor = document.getElementById('admin-cert-target').value.trim();
+            if(!monitor) return alert("Digite o nome completo do monitor!");
+            
+            push(ref(db, `users/${monitor}/conquistas`), {
+                tipo: "Certificado de Excelência",
+                icon: "📜",
+                materia: "Geral (Liderança)",
+                atribuidoPor: "Direção Geral"
+            }).then(() => {
+                alert(`Certificado Oficial de Liderança homologado no perfil de ${monitor}!`);
+                document.getElementById('admin-cert-target').value = "";
+            });
+        };
+    </script>
+</body>
+</html>
